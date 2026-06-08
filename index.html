@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Igreja Pentecostal Louvamos a Deus - Um lugar de paz, adoração e comunhão com o Espírito Santo em Ponta Grossa.">
+    <title>Igreja Pentecostal Louvamos a Deus</title>
+    
+    <!-- Configurações PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/TxvhVmHY/file-000000001d7871f6a76cd9b4a91c63b0.png">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome para os ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <!-- Configuração de Cores Customizadas e Animações no Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        igreja: {
+                            dark: '#0f172a',
+                            darker: '#020617',
+                            primary: '#1e3a8a',
+                            primaryLight: '#3b82f6',
+                            accent: '#d97706',
+                            light: '#f8fafc',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    keyframes: {
+                        suggestClick: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        }
+                    },
+                    animation: {
+                        'suggest-click': 'suggestClick 3s ease-in-out infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .hero-bg {
+            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.90)), url('https://i.ibb.co/yc8vz8yY/IMG-20260608-WA0002.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+        #preloader { transition: opacity 0.8s ease-out, visibility 0.8s; }
+        .bible-container { width: 100px; height: 70px; position: relative; perspective: 600px; }
+        .bible-cover, .bible-page { position: absolute; width: 50%; height: 100%; right: 0; transform-origin: left center; border-radius: 2px 8px 8px 2px; }
+        .bible-cover.left { left: 0; transform-origin: right center; background: #111; border: 2px solid #d97706; border-right: none; border-radius: 8px 2px 2px 8px; transform: rotateY(0deg); }
+        .bible-cover.right { background: #111; border: 2px solid #d97706; border-left: none; transform: rotateY(0deg); }
+        .bible-page { background: white; border: 1px solid #ddd; border-left: none; }
+        .page-1 { animation: flipPage 2s infinite linear; animation-delay: 0s; }
+        .page-2 { animation: flipPage 2s infinite linear; animation-delay: 0.4s; }
+        .page-3 { animation: flipPage 2s infinite linear; animation-delay: 0.8s; }
+        .page-4 { animation: flipPage 2s infinite linear; animation-delay: 1.2s; }
+        .page-5 { animation: flipPage 2s infinite linear; animation-delay: 1.6s; }
+
+        @keyframes flipPage {
+            0% { transform: rotateY(0deg); z-index: 5; }
+            50% { transform: rotateY(-90deg); z-index: 5; }
+            99% { transform: rotateY(-179deg); z-index: 1; }
+            100% { transform: rotateY(-180deg); z-index: 1; opacity: 0; }
+        }
+
+        #toast { visibility: hidden; opacity: 0; transition: visibility 0s 0.5s, opacity 0.5s linear; }
+        #toast.show { visibility: visible; opacity: 1; transition: opacity 0.5s linear; }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-igreja-light dark:bg-igreja-darker dark:text-gray-200 flex flex-col min-h-screen transition-colors duration-300">
+
+    <!-- Caixa de Mensagem (Toast) -->
+    <div id="toast" role="alert" aria-live="assertive" class="fixed top-24 left-1/2 transform -translate-x-1/2 bg-igreja-accent text-white px-6 py-3 rounded-full shadow-xl z-[150] font-medium flex items-center gap-3">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <span id="toast-message">Mensagem copiada!</span>
+    </div>
+
+    <!-- Preloader -->
+    <div id="preloader" aria-hidden="true" class="fixed inset-0 z-[100] bg-igreja-dark flex flex-col items-center justify-center">
+        <div class="bible-container">
+            <div class="bible-cover left"></div>
+            <div class="bible-page page-1"></div>
+            <div class="bible-page page-2"></div>
+            <div class="bible-page page-3"></div>
+            <div class="bible-page page-4"></div>
+            <div class="bible-page page-5"></div>
+            <div class="bible-cover right"></div>
+        </div>
+        <p class="mt-8 text-igreja-accent font-serif italic text-xl animate-pulse">A Palavra está se abrindo...</p>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="bg-white dark:bg-gray-900 shadow-md fixed w-full z-50 top-0 transition-colors duration-300" id="navbar" aria-label="Navegação Principal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="#inicio" class="flex items-center gap-3 group" aria-label="Ir para o início">
+                        <div class="bg-igreja-primary/10 dark:bg-igreja-primary/20 p-2 rounded-lg group-hover:bg-igreja-primary/20 transition" aria-hidden="true">
+                            <i class="fa-solid fa-book-open-reader text-igreja-primary dark:text-igreja-primaryLight text-3xl"></i>
+                        </div>
+                        <div>
+                            <span class="block font-serif font-bold text-lg leading-tight text-igreja-primary dark:text-white">Igreja Pentecostal</span>
+                            <span class="block text-sm font-semibold text-igreja-accent tracking-widest uppercase">Louvamos a Deus</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex space-x-5 items-center lg:space-x-6">
+                    <a href="#inicio" class="text-gray-600 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight font-medium transition text-sm lg:text-base">Início</a>
+                    <a href="#sobre" class="text-gray-600 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight font-medium transition text-sm lg:text-base">História</a>
+                    <a href="#salvacao" class="text-igreja-accent dark:text-yellow-500 hover:text-yellow-600 font-bold transition text-sm lg:text-base"><i class="fa-solid fa-cross text-xs" aria-hidden="true"></i> Salvação</a>
+                    <a href="#cultos" class="text-gray-600 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight font-medium transition text-sm lg:text-base">Cultos</a>
+                    
+                    <button onclick="sharePage()" aria-label="Compartilhar este site" class="text-gray-500 dark:text-gray-400 hover:text-igreja-accent dark:hover:text-igreja-accent focus:outline-none p-2 rounded-full transition ml-1 tooltip" title="Compartilhar Site">
+                        <i class="fa-solid fa-share-nodes text-xl" aria-hidden="true"></i>
+                    </button>
+
+                    <button id="theme-toggle" aria-label="Alternar tema claro e escuro" class="text-gray-500 dark:text-gray-400 hover:text-igreja-accent dark:hover:text-igreja-accent focus:outline-none p-2 rounded-full transition">
+                        <i id="theme-icon" class="fa-solid fa-moon text-xl" aria-hidden="true"></i>
+                    </button>
+
+                    <a href="https://wa.me/554288055645" target="_blank" rel="noopener noreferrer" class="bg-igreja-primary hover:bg-igreja-primary/90 text-white px-4 lg:px-5 py-2 rounded-full font-medium transition shadow-lg flex items-center gap-2 animate-suggest-click ml-1">
+                        <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> Contato
+                    </a>
+                </div>
+
+                <!-- Botão Menu Mobile -->
+                <div class="md:hidden flex items-center gap-3">
+                    <button onclick="sharePage()" aria-label="Compartilhar este site" class="text-gray-500 dark:text-gray-400 focus:outline-none p-2">
+                        <i class="fa-solid fa-share-nodes text-xl" aria-hidden="true"></i>
+                    </button>
+                    <button id="theme-toggle-mobile" aria-label="Alternar tema claro e escuro" class="text-gray-500 dark:text-gray-400 focus:outline-none p-2">
+                        <i id="theme-icon-mobile" class="fa-solid fa-moon text-xl" aria-hidden="true"></i>
+                    </button>
+                    <button id="mobile-menu-btn" aria-expanded="false" aria-label="Abrir menu de navegação" class="text-gray-600 dark:text-gray-300 hover:text-igreja-primary focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-3xl" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 shadow-xl absolute w-full left-0 transition-colors duration-300 overflow-y-auto max-h-[80vh]">
+            <div class="px-4 pt-2 pb-6 space-y-2 flex flex-col">
+                <a href="#inicio" class="block px-3 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight rounded-md mobile-link">Início</a>
+                <a href="#sobre" class="block px-3 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight rounded-md mobile-link">Nossa História</a>
+                <a href="#salvacao" class="block px-3 py-3 text-base font-bold text-igreja-accent dark:text-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 rounded-md mobile-link"><i class="fa-solid fa-cross mr-2" aria-hidden="true"></i> Plano de Salvação</a>
+                <a href="#biblia-app" class="block px-3 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight rounded-md mobile-link">App da Bíblia</a>
+                <a href="#cultos" class="block px-3 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight rounded-md mobile-link">Cultos e Local</a>
+                <a href="#mapa" class="block px-3 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:text-igreja-primary dark:hover:text-igreja-primaryLight rounded-md mobile-link">Mapa</a>
+                <a href="https://wa.me/554288055645" target="_blank" rel="noopener noreferrer" class="mt-4 flex justify-center items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium transition shadow-md animate-suggest-click">
+                    <i class="fa-brands fa-whatsapp text-xl" aria-hidden="true"></i> Fale Conosco
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="inicio" class="hero-bg h-screen min-h-[600px] flex items-center justify-center pt-20">
+        <div class="text-center px-4 max-w-4xl mx-auto relative z-10">
+            <span class="text-igreja-accent font-semibold tracking-wider uppercase mb-4 block drop-shadow-md">Bem-vindo(a) à nossa família</span>
+            <h1 class="text-4xl md:text-6xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-lg">
+                Igreja Pentecostal <br aria-hidden="true" /> <span class="text-igreja-accent">Louvamos a Deus</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-200 mb-10 max-w-2xl mx-auto font-light drop-shadow-md">
+                Um lugar de paz, adoração e comunhão com o Espírito Santo. Venha fazer parte do que Deus está fazendo em nosso meio!
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <a href="#cultos" class="bg-igreja-accent hover:bg-yellow-600 text-white px-8 py-4 rounded-full font-bold text-lg transition shadow-lg animate-suggest-click">
+                    Nossos Cultos
+                </a>
+                <a href="#salvacao" class="bg-transparent border-2 border-white hover:bg-white hover:text-igreja-dark text-white px-8 py-4 rounded-full font-bold text-lg transition shadow-lg">
+                    Aceitar Jesus
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Seção Sobre a Igreja -->
+        <section id="sobre" class="pt-20 pb-16 bg-white dark:bg-gray-800 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-serif font-bold text-igreja-primary dark:text-igreja-primaryLight mb-4">Nossa História</h2>
+                    <div class="w-24 h-1 bg-igreja-accent mx-auto rounded" aria-hidden="true"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="space-y-6">
+                        <img src="https://i.ibb.co/TxvhVmHY/file-000000001d7871f6a76cd9b4a91c63b0.png" alt="Placa oficial da Igreja Pentecostal Louvamos a Deus" class="w-full h-auto rounded-xl shadow-lg border-4 border-gray-50 dark:border-gray-700 hover:scale-[1.02] transition duration-300">
+                        <p class="text-center text-sm text-gray-500 dark:text-gray-400 italic">Nossa marca registrada de fé e compromisso.</p>
+                    </div>
+                    <div class="space-y-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+                        <p>A <strong class="text-igreja-primary dark:text-igreja-primaryLight">Igreja Pentecostal Louvamos a Deus</strong> tem sido um farol de esperança e fé. Fundada com muito amor e dedicação no dia <strong>25 de novembro</strong>, nosso ministério nasceu do chamado divino para levar a palavra da salvação a todos.</p>
+                        <p>Sob a liderança abençoada de nossa fundadora, a <strong>Missionária Idalia</strong>, a igreja está <strong>há anos transformando vidas na região do Jardim Itapoá</strong>. Através de campanhas, orações fervorosas e ensino da Palavra, temos visto o agir poderoso de Deus restaurando famílias, curando enfermos e libertando cativos.</p>
+                        <div class="bg-blue-50 dark:bg-gray-700/50 p-6 rounded-lg border-l-4 border-igreja-accent mt-8 shadow-sm">
+                            <h3 class="font-bold text-igreja-dark dark:text-white text-xl mb-2">Nossa Missão</h3>
+                            <p class="text-base">Adorar a Deus em espírito e em verdade, propagar o evangelho pleno de Jesus Cristo e ser uma comunidade de apoio espiritual e amor fraternal em Ponta Grossa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção: Download App da Bíblia -->
+        <section id="biblia-app" class="py-16 bg-igreja-primary dark:bg-igreja-dark text-white border-t-4 border-igreja-accent shadow-inner transition-colors duration-300 relative overflow-hidden">
+            <i class="fa-solid fa-book-bible absolute text-[15rem] -right-10 opacity-5 rotate-12 pointer-events-none" aria-hidden="true"></i>
+            <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+                <div class="bg-white/10 dark:bg-black/20 p-4 rounded-full inline-block mb-6 shadow-sm" aria-hidden="true">
+                    <i class="fa-solid fa-mobile-screen-button text-4xl text-igreja-accent px-2"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-serif font-bold mb-4 drop-shadow-md">Leia a Bíblia no Celular</h2>
+                <p class="text-blue-100 dark:text-gray-300 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
+                    A palavra de Deus é o nosso alimento diário. Faça o download do aplicativo da Bíblia para ler e meditar na Palavra onde quer que você esteja.
+                </p>
+                <a href="https://play.google.com/store/apps/details?id=com.sirma.mobile.bible.android" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center gap-3 bg-igreja-accent hover:bg-yellow-600 text-white px-8 py-4 rounded-full font-bold text-xl transition shadow-xl animate-suggest-click">
+                    <i class="fa-solid fa-download text-2xl" aria-hidden="true"></i> Baixar Aplicativo da Bíblia
+                </a>
+            </div>
+        </section>
+
+        <!-- NOVA SEÇÃO: PLANO DE SALVAÇÃO / ACEITAR JESUS -->
+        <section id="salvacao" class="py-20 bg-blue-50 dark:bg-gray-800 border-y-4 border-igreja-primary dark:border-igreja-dark transition-colors duration-300 relative">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                
+                <div class="text-center mb-12">
+                    <span class="text-igreja-accent font-bold tracking-widest uppercase text-sm mb-2 block">O Maior de Todos os Convites</span>
+                    <h2 class="text-3xl md:text-5xl font-serif font-bold text-igreja-primary dark:text-white mb-6">O Plano de Salvação</h2>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 max-w-3xl mx-auto">Leia atentamente as verdades bíblicas abaixo. Se o Espírito Santo tocar em seu coração, você pode tomar a decisão mais importante da sua vida hoje mesmo.</p>
+                </div>
+
+                <!-- Grid de Versículos (Cards) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+                    
+                    <!-- Card 1 -->
+                    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-md border-l-4 border-igreja-accent">
+                        <h3 class="text-xl font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Deus Te Ama</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— João 3:16</p>
+                        <div class="my-4 border-t border-gray-100 dark:border-gray-800"></div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Mas Deus prova o seu amor para conosco, em que Cristo morreu por nós, sendo nós ainda pecadores."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 5:8</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-md border-l-4 border-igreja-accent">
+                        <h3 class="text-xl font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Todos Somos Pecadores</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Porque todos pecaram e destituídos estão da glória de Deus."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 3:23</p>
+                        <div class="my-4 border-t border-gray-100 dark:border-gray-800"></div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Como está escrito: Não há um justo, nem um sequer."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 3:10</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-md border-l-4 border-igreja-accent md:col-span-2">
+                        <h3 class="text-xl font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">O Remédio de Deus para o pecado</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Porque o salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna, por Cristo Jesus nosso Senhor."</p>
+                                <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 6:23</p>
+                                <div class="my-4 border-t border-gray-100 dark:border-gray-800 block md:hidden"></div>
+                            </div>
+                            <div>
+                                <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Mas, a todos quantos o receberam, deu-lhes o poder de serem feitos filhos de Deus, aos que creem no seu nome."</p>
+                                <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— João 1:12</p>
+                            </div>
+                        </div>
+                        <div class="my-4 border-t border-gray-100 dark:border-gray-800"></div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic text-center max-w-3xl mx-auto">"Porque primeiramente vos entreguei o que também recebi: que Cristo morreu por nossos pecados, segundo as Escrituras, e que foi sepultado, e que ressuscitou ao terceiro dia, segundo as Escrituras."</p>
+                        <p class="text-sm font-semibold text-center text-igreja-dark dark:text-gray-500">— 1 Coríntios 15: 3, 4</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-md border-l-4 border-igreja-accent">
+                        <h3 class="text-xl font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Todos Podem ser Salvos</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Eis que estou à porta, e bato; se alguém ouvir a minha voz, e abrir a porta, entrarei até ele, e com ele cearei, e ele comigo."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Apocalipse 3:20</p>
+                        <div class="my-4 border-t border-gray-100 dark:border-gray-800"></div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Porque todo aquele que invocar o nome do Senhor será salvo."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 10:13</p>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-md border-l-4 border-igreja-accent">
+                        <h3 class="text-xl font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Segurança do Cristão</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"A saber: Se com a tua boca confessares ao Senhor Jesus, e em teu coração creres que Deus o ressuscitou dentre os mortos, serás salvo."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— Romanos 10:9</p>
+                        <div class="my-4 border-t border-gray-100 dark:border-gray-800"></div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2 italic">"Na verdade, na verdade vos digo que quem ouve a minha palavra, e crê naquele que me enviou, tem a vida eterna..."</p>
+                        <p class="text-sm font-semibold text-right text-igreja-dark dark:text-gray-500">— João 5:24</p>
+                    </div>
+                </div>
+
+                <!-- Formulário de Decisão Dinâmico -->
+                <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl p-8 md:p-12 border-t-8 border-igreja-primary">
+                    <div class="text-center mb-8">
+                        <h3 class="text-2xl md:text-3xl font-serif font-bold text-igreja-dark dark:text-white mb-4">Minha Decisão Para Receber a Cristo</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Se você deseja aceitar Jesus como seu Salvador hoje, leia a oração abaixo. Para confirmar sua decisão, preencha seu nome e digite ou copie esta oração na caixa de texto. Nós queremos orar por você!</p>
+                    </div>
+
+                    <!-- Texto da Oração para Copiar -->
+                    <div class="bg-blue-50 dark:bg-gray-800 p-6 rounded-xl mb-8 border border-blue-100 dark:border-gray-700 relative group">
+                        <button onclick="copiarOracao()" class="absolute top-4 right-4 text-gray-400 hover:text-igreja-primary transition" title="Copiar oração" aria-label="Copiar texto da oração">
+                            <i class="fa-regular fa-copy text-xl"></i>
+                        </button>
+                        <p id="texto-oracao" class="text-lg text-gray-800 dark:text-gray-200 font-medium italic text-center font-serif leading-relaxed">
+                            "Confessando a Deus que sou um pecador, e crendo que o Senhor Jesus Cristo morreu na Cruz do Calvário por meus pecados e que ressuscitou para a minha justificação, aceito-O e confesso-O como meu Salvador pessoal."
+                        </p>
+                    </div>
+
+                    <form id="form-decisao" class="space-y-6" onsubmit="event.preventDefault(); enviarDecisao();">
+                        
+                        <!-- Input Nome -->
+                        <div>
+                            <label for="nomeConfissao" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Seu Nome Completo:</label>
+                            <input type="text" id="nomeConfissao" required placeholder="Digite seu nome..." 
+                                class="w-full px-5 py-4 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-igreja-primary transition">
+                        </div>
+
+                        <!-- Input Oração -->
+                        <div>
+                            <label for="oracaoConfissao" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Sua Oração de Confissão (Escreva ou cole a oração acima):</label>
+                            <textarea id="oracaoConfissao" required rows="4" placeholder="Escreva a oração aqui para confirmar sua decisão..." 
+                                class="w-full px-5 py-4 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-igreja-primary transition resize-none"></textarea>
+                        </div>
+
+                        <!-- Dica -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center italic">
+                            <i class="fa-solid fa-circle-info mr-1"></i> O botão será liberado após você preencher o nome e a oração.
+                        </p>
+
+                        <!-- Botão de Ação Dinâmico (Começa desativado) -->
+                        <button type="submit" id="btnConfissao" disabled
+                            class="w-full bg-gray-400 text-white px-8 py-5 rounded-xl font-bold text-xl transition-all duration-300 flex justify-center items-center gap-3 opacity-60 cursor-not-allowed">
+                            <i class="fa-brands fa-whatsapp text-2xl" aria-hidden="true"></i>
+                            <span id="btnText">Preencha os campos acima</span>
+                        </button>
+                    </form>
+
+                    <div class="mt-8 text-center border-t border-gray-200 dark:border-gray-800 pt-6">
+                        <h4 class="font-bold text-gray-800 dark:text-gray-200 mb-2">Procurando uma Igreja</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Após tomar sua decisão, nós o encorajamos a congregar conosco para crescer na graça e no conhecimento (II Pedro 3:18).</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Seção Cultos e Localização -->
+        <section id="cultos" class="py-20 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    
+                    <div class="flex flex-col justify-center space-y-10">
+                        <div>
+                            <h2 class="text-3xl font-serif font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Dias de Culto</h2>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6">Venha cultuar a Deus conosco. Nossas portas estão abertas para receber você e sua família.</p>
+                            
+                            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 flex items-center gap-6 transform hover:-translate-y-1 transition duration-300">
+                                <div class="bg-igreja-primary/10 dark:bg-igreja-primary/20 p-4 rounded-full" aria-hidden="true">
+                                    <i class="fa-solid fa-calendar-days text-3xl text-igreja-primary dark:text-igreja-primaryLight"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">Quartas-feiras</h3>
+                                    <p class="text-igreja-accent font-semibold text-lg">às 19 horas e 30 minutos</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Culto de Ensino e Libertação</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-3xl font-serif font-bold text-igreja-primary dark:text-igreja-primaryLight mb-3">Endereço</h2>
+                            <div class="flex items-start gap-4 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-700">
+                                <i class="fa-solid fa-map-location-dot text-2xl text-igreja-primary dark:text-igreja-primaryLight mt-1" aria-hidden="true"></i>
+                                <div>
+                                    <p class="font-medium text-gray-800 dark:text-white text-lg">Rua Roberto César Antunes Ribas, número 682</p>
+                                    <p>Bairro Jardim Itapoá, Ponta Grossa, Paraná</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xl font-serif font-bold text-igreja-primary dark:text-igreja-primaryLight mb-4">Siga-nos nas redes sociais</h2>
+                            <div class="flex gap-4">
+                                <a href="https://wa.me/554288055645" target="_blank" rel="noopener noreferrer" aria-label="Falar pelo WhatsApp" class="w-12 h-12 flex items-center justify-center rounded-full bg-green-500 hover:bg-green-600 text-white shadow-lg animate-suggest-click">
+                                    <i class="fa-brands fa-whatsapp text-2xl" aria-hidden="true"></i>
+                                </a>
+                                <a href="https://www.facebook.com/share/18xXb8JgzW/" target="_blank" rel="noopener noreferrer" aria-label="Acessar página no Facebook" class="w-12 h-12 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg animate-suggest-click">
+                                    <i class="fa-brands fa-facebook-f text-2xl" aria-hidden="true"></i>
+                                </a>
+                                <a href="https://www.tiktok.com/@igrejapentecostallouvamo?_r=1&_t=ZS-9733cFTf19x" target="_blank" rel="noopener noreferrer" aria-label="Acessar perfil no TikTok" class="w-12 h-12 flex items-center justify-center rounded-full bg-black hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 text-white shadow-lg animate-suggest-click">
+                                    <i class="fa-brands fa-tiktok text-2xl" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative flex items-center" aria-hidden="true">
+                        <div class="absolute inset-0 bg-igreja-primary dark:bg-igreja-accent rounded-2xl transform translate-x-4 translate-y-4 opacity-20 dark:opacity-30"></div>
+                        <img src="https://i.ibb.co/Y4yxdwVw/file-00000000fbe471f6a511176533c90d01.png" alt="Frente do Templo da Igreja Pentecostal Louvamos a Deus" class="relative z-10 w-full h-auto object-cover rounded-2xl shadow-2xl">
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Mapa Interativo -->
+        <section id="mapa" class="py-16 bg-white dark:bg-gray-800 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-serif font-bold text-igreja-primary dark:text-igreja-primaryLight mb-6">Como Chegar</h2>
+                    <a href="https://maps.app.goo.gl/wWxau8CjLEpxyjaF6" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center justify-center gap-2 bg-igreja-primary hover:bg-igreja-primary/90 text-white px-8 py-4 rounded-full font-bold text-lg transition shadow-lg mb-8 animate-suggest-click">
+                        <i class="fa-solid fa-route text-xl" aria-hidden="true"></i> Traçar Rota para a Igreja
+                    </a>
+                </div>
+
+                <div class="w-full h-96 rounded-2xl overflow-hidden shadow-xl border border-gray-200 dark:border-gray-700 relative z-10">
+                    <iframe 
+                        title="Mapa de localização da Igreja no Google Maps"
+                        src="https://maps.google.com/maps?q=Igreja%20Pentecostal%20Louvamos%20a%20Deus,%20Ponta%20Grossa&t=&z=17&ie=UTF8&iwloc=&output=embed" 
+                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-igreja-darker text-gray-300 pt-16 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-book-open-reader text-igreja-accent text-2xl" aria-hidden="true"></i>
+                        <h3 class="font-serif font-bold text-xl text-white">Louvamos a Deus</h3>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-4 text-gray-400">
+                        A Igreja Pentecostal Louvamos a Deus é uma comunidade de fé comprometida com o evangelho de Cristo. Fundada pela Missionária Idalia, dedicamo-nos a ser um lugar de adoração, ensino e restauração, transformando vidas no Jardim Itapoá e além.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-6 uppercase tracking-wider">Links Rápidos</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#inicio" class="hover:text-igreja-accent transition flex items-center gap-2"><i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i> Início</a></li>
+                        <li><a href="#sobre" class="hover:text-igreja-accent transition flex items-center gap-2"><i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i> História</a></li>
+                        <li><a href="#salvacao" class="hover:text-igreja-accent transition flex items-center gap-2"><i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i> Plano de Salvação</a></li>
+                        <li><a href="#cultos" class="hover:text-igreja-accent transition flex items-center gap-2"><i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i> Dias de Culto</a></li>
+                        <li><a href="#mapa" class="hover:text-igreja-accent transition flex items-center gap-2"><i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i> Localização</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-lg mb-6 uppercase tracking-wider">Contato & Local</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot mt-1 text-igreja-accent" aria-hidden="true"></i>
+                            <span>Rua Roberto César Antunes Ribas, 682<br>Jardim Itapoá, Ponta Grossa - Paraná</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-brands fa-whatsapp text-igreja-accent text-lg" aria-hidden="true"></i>
+                            <a href="https://wa.me/554288055645" class="hover:text-white transition">+55 42 8805-5645</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
+                <p>Igreja Pentecostal louvamos a Deus. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- Lógica do Botão de Confissão de Jesus ---
+        const nomeInput = document.getElementById('nomeConfissao');
+        const oracaoInput = document.getElementById('oracaoConfissao');
+        const btnConfissao = document.getElementById('btnConfissao');
+        const btnText = document.getElementById('btnText');
+
+        // Função para checar se os campos estão preenchidos
+        function checkFormulariodecisao() {
+            // Verifica se o nome tem mais de 2 letras e se a oração digitada tem mais de 20 caracteres
+            if (nomeInput.value.trim().length > 2 && oracaoInput.value.trim().length > 20) {
+                btnConfissao.disabled = false;
+                
+                // Remove visual de desativado
+                btnConfissao.classList.remove('bg-gray-400', 'opacity-60', 'cursor-not-allowed');
+                
+                // Adiciona visual de ativado (Verde WhatsApp + Efeito Hover + Animação)
+                btnConfissao.classList.add('bg-[#25D366]', 'hover:bg-[#128C7E]', 'shadow-lg', 'animate-suggest-click');
+                
+                btnText.innerText = "Enviar Confissão no WhatsApp";
+            } else {
+                btnConfissao.disabled = true;
+                
+                // Reverte para o visual desativado
+                btnConfissao.classList.add('bg-gray-400', 'opacity-60', 'cursor-not-allowed');
+                btnConfissao.classList.remove('bg-[#25D366]', 'hover:bg-[#128C7E]', 'shadow-lg', 'animate-suggest-click');
+                
+                btnText.innerText = "Preencha os campos acima";
+            }
+        }
+
+        // Fica observando enquanto a pessoa digita
+        nomeInput.addEventListener('input', checkFormulariodecisao);
+        oracaoInput.addEventListener('input', checkFormulariodecisao);
+
+        // Função para Copiar a oração facilmente
+        function copiarOracao() {
+            const texto = document.getElementById('texto-oracao').innerText.replace(/"/g, ''); // Tira aspas
+            navigator.clipboard.writeText(texto).then(() => {
+                showToast("Oração copiada! Agora cole na caixa abaixo.");
+            });
+        }
+
+        // Função que envia para o WhatsApp
+        function enviarDecisao() {
+            if (btnConfissao.disabled) return;
+            
+            const nome = nomeInput.value.trim();
+            const oracao = oracaoInput.value.trim();
+            const dataHora = new Date().toLocaleString('pt-BR');
+            
+            const mensagem = `🙏 *DECISÃO DE FÉ VIA SITE* 🙏\n\nA paz do Senhor!\n\nMeu nome é *${nome}* e eu acabei de aceitar a Jesus Cristo como meu único e suficiente Salvador através da página da igreja.\n\n📖 *Minha Confissão:*\n"${oracao}"\n\n📅 Data da decisão: ${dataHora}\n\nGostaria de receber orientações sobre os próximos passos e oração.`;
+            
+            const numeroIgreja = "554288055645";
+            const linkWhatsApp = `https://wa.me/${numeroIgreja}?text=${encodeURIComponent(mensagem)}`;
+            
+            window.open(linkWhatsApp, '_blank');
+        }
+        // --- Fim da lógica de Confissão ---
+
+
+        // Preloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.visibility = 'hidden';
+                    preloader.style.display = 'none';
+                }, 800);
+            }, 2500); 
+        });
+
+        // Dark Mode
+        const html = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeBtnMobile = document.getElementById('theme-toggle-mobile');
+        const themeIconMobile = document.getElementById('theme-icon-mobile');
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            updateIcons(true);
+        } else {
+            html.classList.remove('dark');
+            updateIcons(false);
+        }
+
+        function updateIcons(isDark) {
+            const classToAdd = isDark ? 'fa-sun' : 'fa-moon';
+            const classToRemove = isDark ? 'fa-moon' : 'fa-sun';
+            themeIcon.classList.remove(classToRemove);
+            themeIcon.classList.add(classToAdd);
+            themeIconMobile.classList.remove(classToRemove);
+            themeIconMobile.classList.add(classToAdd);
+        }
+
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateIcons(isDark);
+        }
+
+        themeBtn.addEventListener('click', toggleTheme);
+        themeBtnMobile.addEventListener('click', toggleTheme);
+
+        // Menu Mobile
+        const btnMenu = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        btnMenu.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            const isExpanded = btnMenu.getAttribute('aria-expanded') === 'true';
+            btnMenu.setAttribute('aria-expanded', !isExpanded);
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+                btnMenu.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Navbar Shadow
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 10) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+
+        // Toast & Share
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.className = "fixed top-24 left-1/2 transform -translate-x-1/2 bg-igreja-accent text-white px-6 py-3 rounded-full shadow-xl z-[150] font-medium flex items-center gap-3 show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        async function sharePage() {
+            const shareData = {
+                title: 'Igreja Pentecostal Louvamos a Deus',
+                text: 'Venha conhecer a nossa igreja, um lugar de paz e adoração!',
+                url: window.location.href
+            };
+
+            if (navigator.share) {
+                try { await navigator.share(shareData); } catch (err) {}
+            } else {
+                try {
+                    const tempInput = document.createElement("input");
+                    tempInput.value = window.location.href;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(tempInput);
+                    showToast("Link do site copiado para compartilhar!");
+                } catch (err) {
+                    showToast("Não foi possível compartilhar.");
+                }
+            }
+        }
+
+        // PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(()=>{});
+            });
+        }
+    </script>
+</body>
+</html>

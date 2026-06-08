@@ -1,0 +1,27 @@
+```json
+{
+  "name": "Igreja Pentecostal Louvamos a Deus",
+  "short_name": "Louvamos a Deus",
+  "description": "Um lugar de paz, adoração e comunhão com o Espírito Santo em Ponta Grossa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://i.ibb.co/TxvhVmHY/file-000000001d7871f6a76cd9b4a91c63b0.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.ibb.co/TxvhVmHY/file-000000001d7871f6a76cd9b4a91c63b0.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
+```
